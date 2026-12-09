@@ -1,7 +1,7 @@
 import { Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '@env/environment';
-import { ApiService } from '@shared/services/api.service';
+import { ApiService, FreeActivationProgress } from '@shared/services/api.service';
 import { PackModel } from '@shared/services/models/packs.interface';
 import { UserModel } from '@shared/services/models/user.interface';
 import { ModalService } from '@shared/utilities/modal-services';
@@ -32,6 +32,8 @@ export class ProfilePageComponent implements OnInit {
   @ViewChild('templateHistoryPaymet', { read: TemplateRef }) templateHistoryPaymet!: TemplateRef<any>;
 
   userModel!: UserModel;
+  freeActivation?: FreeActivationProgress;
+  activationProgressError = false;
   isLoading: boolean = false;
 
   // === BONOS SEPARADOS (calculados desde patrocinio) ===
@@ -109,7 +111,25 @@ export class ProfilePageComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCurrentUser();
+    this.loadFreeActivationProgress();
     this.startCycleCountdown();
+  }
+
+  private loadFreeActivationProgress(): void {
+    this.apiService.getFreeActivationProgress()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => {
+          this.freeActivation = response.data;
+          this.activationProgressError = false;
+        },
+        error: () => this.activationProgressError = true,
+      });
+  }
+
+  public activationProgressPercent(): number {
+    if (!this.freeActivation?.required_directs) return 0;
+    return Math.min(100, this.freeActivation.qualified_directs * 100 / this.freeActivation.required_directs);
   }
 
   private startCycleCountdown(): void {
