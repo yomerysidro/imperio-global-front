@@ -132,6 +132,16 @@ export class ProfilePageComponent implements OnInit {
     return Math.min(100, this.freeActivation.qualified_directs * 100 / this.freeActivation.required_directs);
   }
 
+  public openFreeActivationDetails(details: TemplateRef<unknown>): void {
+    if (!this.freeActivation?.applies) return;
+    this.nzModalService.create({
+      nzTitle: 'Impulso de Activaci\u00f3n Gratis',
+      nzContent: details,
+      nzWidth: 520,
+      nzFooter: null,
+    });
+  }
+
   private startCycleCountdown(): void {
     const cycle$ = timer(0, 60000).pipe(
       exhaustMap(() => this.http.get<IResponse<RankCycle>>('/rank-progress').pipe(
