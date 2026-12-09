@@ -133,7 +133,7 @@ export class ProfilePageComponent implements OnInit {
   }
 
   public openFreeActivationDetails(details: TemplateRef<unknown>): void {
-    if (!this.freeActivation?.applies) return;
+    if (!this.freeActivation) return;
     this.nzModalService.create({
       nzTitle: 'Impulso de Activaci\u00f3n Gratis',
       nzContent: details,

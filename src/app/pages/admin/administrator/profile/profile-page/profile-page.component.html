@@ -195,13 +195,13 @@
             </button>
           </nz-col>
         </ng-container>
-        <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24" *ngIf="freeActivation?.applies === true || activationProgressError">
+        <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24">
           <button type="button" class="stat-card-premium free-activation-card" [disabled]="!freeActivation" (click)="openFreeActivationDetails(freeActivationDetails)" aria-label="Ver progreso para ganar activaci&oacute;n gratis">
             <span class="stat-card-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
             <span class="stat-card-content">
-              <span class="stat-card-value">{{ freeActivation ? freeActivation.qualified_directs + ' / ' + freeActivation.required_directs : activationProgressError ? '-' : '...' }}</span>
+              <span class="stat-card-value">{{ freeActivation ? (freeActivation.applies ? freeActivation.qualified_directs + ' / ' + freeActivation.required_directs : 'Siempre activa') : activationProgressError ? '-' : '...' }}</span>
               <span class="stat-card-badge active">Impulso de Activaci&oacute;n Gratis</span>
-              <span class="stat-card-badge" *ngIf="freeActivation as progress">{{ progress.eligible ? 'Ganada este periodo' : 'Te faltan ' + progress.remaining_directs + ' directos' }}</span>
+              <span class="stat-card-badge" *ngIf="freeActivation as progress">{{ !progress.applies ? 'Empresa exenta' : progress.eligible ? 'Ganada este periodo' : 'Te faltan ' + progress.remaining_directs + ' directos' }}</span>
               <span class="stat-card-badge" *ngIf="activationProgressError">No disponible</span>
             </span>
           </button>
@@ -211,6 +211,11 @@
 
       <ng-template #freeActivationDetails>
         <div class="free-activation-modal" *ngIf="freeActivation as progress">
+          <div class="free-activation-modal__status is-earned" *ngIf="!progress.applies">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            <div><strong>La empresa siempre está activa</strong><span>La regla de activación gratis aplica a los socios, no a la cuenta corporativa.</span></div>
+          </div>
+          <ng-container *ngIf="progress.applies">
           <div class="free-activation-modal__status" [class.is-earned]="progress.eligible">
             <i class="fa-solid" [ngClass]="progress.eligible ? 'fa-circle-check' : 'fa-bolt'" aria-hidden="true"></i>
             <div>
@@ -231,6 +236,7 @@
               </span>
             </li>
           </ul>
+          </ng-container>
           <ng-template #noFreeActivationDirects><p class="free-activation-modal__empty">A&uacute;n no tienes afiliados directos. Invita a tu primer socio para comenzar.</p></ng-template>
         </div>
       </ng-template>
