@@ -14,6 +14,23 @@ import { IProductModel } from './models/product.interface';
 import { IProductPaymentOrder } from './models/product-payment-order.interface';
 import { throwError } from 'rxjs';
 
+export interface FreeActivationDirect {
+  id: number;
+  uuid: string;
+  name: string;
+  qualifies: boolean;
+}
+
+export interface FreeActivationProgress {
+  period: string;
+  required_directs: number;
+  qualified_directs: number;
+  remaining_directs: number;
+  eligible: boolean;
+  high_activation: { minimum_points: number; minimum_amount: number; minimum_products: number };
+  directs: FreeActivationDirect[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,6 +80,10 @@ export class ApiService {
       this.pendingAuth.set(token, request);
       return request;
     });
+  }
+
+  public getFreeActivationProgress(): Observable<IResponse<FreeActivationProgress>> {
+    return this.httpService.get<IResponse<FreeActivationProgress>>('/activation/free-progress');
   }
 
   public getPlansSearch(parameters: any = {}): Observable<IResponse< Array<PackModel> >>{
