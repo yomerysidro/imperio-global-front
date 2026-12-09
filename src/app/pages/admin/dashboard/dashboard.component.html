@@ -51,3 +51,41 @@
     </nz-card>
     
 </div>
+<section class="free-activation" *ngIf="freeActivation as progress" aria-labelledby="free-activation-title">
+    <div class="free-activation__glow" aria-hidden="true"></div>
+    <header class="free-activation__header">
+        <span class="free-activation__icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+        <div>
+            <p class="free-activation__eyebrow">Beneficio de este periodo</p>
+            <h2 id="free-activation-title">Activa gratis con tu equipo</h2>
+        </div>
+        <span class="free-activation__period">{{ progress.period }}</span>
+    </header>
+    <div class="free-activation__body">
+        <div class="free-activation__summary">
+            <ng-container *ngIf="progress.eligible; else pendingActivation">
+                <h3>&iexcl;Activaci&oacute;n gratis ganada!</h3>
+                <p>Tus tres directos calificaron con la activaci&oacute;n alta. Tu actividad est&aacute; cubierta este periodo.</p>
+            </ng-container>
+            <ng-template #pendingActivation>
+                <h3>{{ progress.qualified_directs }} de {{ progress.required_directs }} directos calificados</h3>
+                <p>Te faltan {{ progress.remaining_directs }} directo{{ progress.remaining_directs === 1 ? '' : 's' }} con activaci&oacute;n alta para ganar tu activaci&oacute;n gratis.</p>
+            </ng-template>
+            <div class="free-activation__progress" role="progressbar" [attr.aria-valuenow]="progress.qualified_directs" [attr.aria-valuemin]="0" [attr.aria-valuemax]="progress.required_directs" aria-label="Directos calificados para activaci&oacute;n gratis">
+                <span [style.width.%]="activationPercent()"></span>
+            </div>
+            <p class="free-activation__rule">Cada directo debe cumplir {{ progress.high_activation.minimum_points | number:'1.0-0' }} puntos y S/ {{ progress.high_activation.minimum_amount | number:'1.0-2' }} en el mismo periodo.<ng-container *ngIf="progress.high_activation.minimum_products > 0"> Si completa la activaci&oacute;n con compras de productos, debe comprar al menos {{ progress.high_activation.minimum_products }} unidades.</ng-container></p>
+        </div>
+        <ul class="free-activation__directs" *ngIf="progress.directs.length">
+            <li *ngFor="let direct of progress.directs">
+                <span class="free-activation__member"><strong>{{ direct.name }}</strong><small>{{ direct.uuid }}</small></span>
+                <span class="free-activation__status" [class.is-qualified]="direct.qualifies">
+                    <i class="fa-solid" [ngClass]="direct.qualifies ? 'fa-circle-check' : 'fa-clock'" aria-hidden="true"></i>
+                    {{ direct.qualifies ? 'Califica' : 'Pendiente' }}
+                </span>
+            </li>
+        </ul>
+        <p class="free-activation__empty" *ngIf="!progress.directs.length">A&uacute;n no tienes afiliados directos. Invita a tu primer socio para empezar.</p>
+    </div>
+</section>
+<p class="free-activation__error" *ngIf="activationProgressError" role="status">No se pudo cargar el progreso de activaci&oacute;n gratis.</p>
