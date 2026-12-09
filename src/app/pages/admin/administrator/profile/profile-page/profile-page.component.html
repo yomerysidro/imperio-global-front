@@ -166,8 +166,8 @@
 
       </nz-row>
 
-      <nz-row [nzGutter]="[16, 16]" class="m-b-16" *ngIf="isCurrentPaymentPeriod">
-        <ng-container *ngIf="paymentBalance.sponsorship_by_category as sponsorship">
+      <nz-row [nzGutter]="[16, 16]" class="m-b-16">
+        <ng-container *ngIf="isCurrentPaymentPeriod && paymentBalance.sponsorship_by_category as sponsorship">
           <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24">
             <button type="button" class="stat-card-premium bono-card" style="width: 100%; cursor: pointer;" (click)="openCategoryCommissions('product', categoryCommissionDetails)">
               <span class="stat-card-icon" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span>
@@ -196,7 +196,7 @@
           </nz-col>
         </ng-container>
         <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24" *ngIf="freeActivation?.applies === true || activationProgressError">
-          <button type="button" class="stat-card-premium bono-card free-activation-card" [disabled]="!freeActivation" (click)="openFreeActivationDetails(freeActivationDetails)" aria-label="Ver progreso para ganar activaci&oacute;n gratis">
+          <button type="button" class="stat-card-premium free-activation-card" [disabled]="!freeActivation" (click)="openFreeActivationDetails(freeActivationDetails)" aria-label="Ver progreso para ganar activaci&oacute;n gratis">
             <span class="stat-card-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
             <span class="stat-card-content">
               <span class="stat-card-value">{{ freeActivation ? freeActivation.qualified_directs + ' / ' + freeActivation.required_directs : activationProgressError ? '-' : '...' }}</span>
