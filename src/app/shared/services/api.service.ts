@@ -22,6 +22,7 @@ export interface FreeActivationDirect {
 }
 
 export interface FreeActivationProgress {
+  applies: boolean;
   period: string;
   required_directs: number;
   qualified_directs: number;
