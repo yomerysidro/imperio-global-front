@@ -31,6 +31,18 @@ export interface PointsUsersResponse {
 }
 
 export interface UserModel {
+  personal_bonus_progress?: {
+    period: string;
+    quantity: number;
+    amount: number;
+    points: number;
+    blocks: number;
+    block: number;
+    rate: number;
+    earned: number;
+    advance: number;
+    remaining: number;
+  };
   descendantsCount?: number | null;
   genealogyVerified?: boolean;
   level?: number | null;

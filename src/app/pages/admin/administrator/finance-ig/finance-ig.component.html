@@ -59,6 +59,7 @@
         <h2>Comisiones generadas</h2>
         <div class="status-row"><span>Patrocinio</span><strong [ngClass]="amountColor(report?.commissions_generated?.sponsorship)">{{ formatSoles(report?.commissions_generated?.sponsorship) }}</strong></div>
         <div class="status-row"><span>Residual</span><strong [ngClass]="amountColor(report?.commissions_generated?.residual)">{{ formatSoles(report?.commissions_generated?.residual) }}</strong></div>
+        <div class="status-row"><span>Comisión personal</span><strong [ngClass]="amountColor(report?.commissions_generated?.personal_bonus)">{{ formatSoles(report?.commissions_generated?.personal_bonus ?? 0) }}</strong></div>
         <div class="status-row"><span>Infinito</span><strong [ngClass]="amountColor(report?.commissions_generated?.infinity)">{{ formatSoles(report?.commissions_generated?.infinity) }}</strong></div>
         <div class="card-total"><span>Total generado</span><strong [ngClass]="amountColor(report?.commissions_generated?.total)">{{ formatSoles(report?.commissions_generated?.total) }}</strong></div>
         <small>Las comisiones pagadas se muestran en Dinero del período.</small>

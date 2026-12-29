@@ -2,7 +2,7 @@
   <section class="user-summary">
     <img [src]="avatarUrl" [alt]="userModel?.name || 'Usuario'" class="user-avatar">
     <div class="user-copy">
-      <span class="summary-label">Usuario a reactivar</span>
+      <span class="summary-label">Socio</span>
       <h3>{{ userModel?.name }}</h3>
       <div class="user-meta">
         <span><i nz-icon nzType="idcard" nzTheme="outline"></i>{{ userModel?.uuid }}</span>
@@ -14,8 +14,8 @@
   <div class="information-box">
     <span class="information-icon"><i nz-icon nzType="info-circle" nzTheme="outline"></i></span>
     <div>
-      <strong>Reactivación de puntos residuales</strong>
-      <p>Cada categoría conserva su propia selección. Los puntos y el mínimo requerido son obligatrios</p>
+      <strong>{{ adding ? 'Agregar producto' : 'Reactivación de puntos residuales' }}</strong>
+      <p>{{ adding ? 'Los puntos y las unidades se sumarán a las compras del mes.' : 'Cada categoría conserva su propia selección y su mínimo de puntos.' }}</p>
     </div>
   </div>
 
@@ -32,6 +32,24 @@
     </nz-tabset>
 
     <ng-container *ngIf="selectedCategory as category">
+      <details class="personal-bonus" *ngIf="category.backendStatus?.personal_bonus as bonus">
+        <summary>
+          <span><strong>Bono personal · {{ bonus.rate }} %</strong>
+            <small>{{ bonus.points }} puntos este mes · Ver progreso</small>
+          </span>
+          <b>S/ {{ bonus.earned | number:'1.2-2' }}</b>
+          <i nz-icon nzType="down" nzTheme="outline" aria-hidden="true"></i>
+        </summary>
+        <div class="bonus-period"><span>Período</span><strong>{{ bonus.period }}</strong></div>
+        <div><span>Productos comprados</span><strong>{{ bonus.quantity }} unidades</strong></div>
+        <div><span>Importe acumulado</span><strong>S/ {{ bonus.amount | number:'1.2-2' }}</strong></div>
+        <div><span>Bonos ganados</span><strong>{{ bonus.blocks }}</strong></div>
+        <p>Ganas S/ {{ bonus.block * bonus.rate / 100 | number:'1.2-2' }} por cada {{ bonus.block }} puntos de compras personales.</p>
+        <div><span>Próximo bono</span><strong>{{ bonus.advance }} / {{ bonus.block }} pts</strong></div>
+        <progress aria-label="Progreso del bono personal" [value]="bonus.advance" [max]="bonus.block"></progress>
+        <div><span>Faltan {{ bonus.remaining }} puntos</span><span>{{ bonus.advance / bonus.block | percent:'1.0-1' }}</span></div>
+        <p *ngIf="cartList.length">Con esta compra sumarías {{ bonus.points + totalPoints | number:'1.0-2' }} puntos en el mes.</p>
+      </details>
       <section class="products-section">
         <div class="section-heading">
           <div><span>{{ category.label }}</span><h4>Selecciona la compra</h4></div>
@@ -88,14 +106,14 @@
                 <strong>{{ product.title }}</strong>
                 <span>Cantidad: {{ product.quantity }} · Precio público: S/ {{ getPublicSubtotal(product) | number: '1.2-2' }}</span>
                 <span>Descuento: - S/ {{ getProductDiscountSubtotal(product) | number: '1.2-2' }}</span>
-                <span class="item-points">Puntos a activar: {{ product.points * product.quantity }}</span>
+                <span class="item-points">Puntos a sumar: {{ product.points * product.quantity }}</span>
               </div>
               <b>S/ {{ getFinalSubtotal(product) | number: '1.2-2' }}</b>
             </div>
           </div>
 
           <div class="price-summary">
-            <div class="points-row"><span>Puntos a activar</span><strong>{{ totalPoints }} puntos</strong></div>
+            <div class="points-row"><span>Puntos a sumar</span><strong>{{ totalPoints }} puntos</strong></div>
             <div><span>Subtotal precio público</span><strong>S/ {{ publicSubtotal | number: '1.2-2' }}</strong></div>
             <div class="discount-row"><span>Descuento del pack ({{ category.discountPercentage }}%)</span><strong>- S/ {{ discountSubtotal | number: '1.2-2' }}</strong></div>
             <div class="final-row"><span>Total a pagar</span><strong>S/ {{ totalBuy | number: '1.2-2' }}</strong></div>
@@ -112,7 +130,7 @@
           [disabled]="category.loading || !category.loaded || !meetsMinimumPoints"
           [nzLoading]="loadingDesactive">
           <i nz-icon nzType="reload" nzTheme="outline"></i>
-          Reactivar con {{ category.label.toLowerCase() }} · S/ {{ totalBuy | number: '1.2-2' }}
+          {{ adding ? 'Agregar producto' : 'Reactivar con ' + category.label.toLowerCase() }} · S/ {{ totalBuy | number: '1.2-2' }}
         </button>
       </footer>
     </ng-container>

@@ -84,8 +84,14 @@ export class ToolsUsersReactiveModalComponent implements OnInit {
     return this.publicSubtotal - this.discountSubtotal;
   }
 
+  private requestId?: string;
+
+  get adding(): boolean {
+    return this.selectedCategory.backendStatus?.can_add_product === true;
+  }
+
   get meetsMinimumPoints(): boolean {
-    return this.totalPoints >= this.selectedCategory.minimumPoints;
+    return this.cartList.length > 0 && this.totalPoints >= this.selectedCategory.minimumPoints;
   }
 
   public onCategoryChange(index: number): void {
@@ -97,6 +103,7 @@ export class ToolsUsersReactiveModalComponent implements OnInit {
     const status = category.backendStatus;
     if (typeof status === 'boolean') return status;
     if (!status) return false;
+    if (status.can_add_product === true) return true;
     if (status.success === false) return false;
     if (status.reason === 'no_package_purchase' || status.data?.reason === 'no_package_purchase') return false;
     if (status.can_reactivate !== undefined) return this.isTrue(status.can_reactivate);
@@ -132,18 +139,23 @@ export class ToolsUsersReactiveModalComponent implements OnInit {
   }
 
   public modalDesactive(): void {
+    if (this.loadingDesactive) return;
     if (!this.meetsMinimumPoints) {
       this.modalService.warning(`⚠ Selección incompleta. Agrega más elementos para completar la reactivación.`);
       return;
     }
 
     this.modalService.confirm(
-      `🛒 ¿Confirmas la reactivación con ${this.selectedCategory.label.toLowerCase()}?`,
+      this.adding ? `¿Confirmas la compra adicional por S/ ${this.totalBuy.toFixed(2)}?` : `🛒 ¿Confirmas la reactivación con ${this.selectedCategory.label.toLowerCase()}?`,
       () => {
+        if (this.loadingDesactive) return;
         this.loadingDesactive = true;
+        if (this.adding) this.requestId ??= crypto.randomUUID();
         this.apiService.postUsercodeActiveResidual({
           userCode: this.userModel?.uuid,
           category: this.selectedCategory.code,
+          additional: this.adding,
+          request_id: this.adding ? this.requestId : undefined,
           products: this.cartList.map(product => ({
             product: product.id,
             quantity: product.quantity || 0
@@ -152,9 +164,10 @@ export class ToolsUsersReactiveModalComponent implements OnInit {
           (response) => {
             this.loadingDesactive = false;
             if (response?.success) {
+              const bonus = response.data?.personal_bonus;
               this.modalRef.closeAll();
               const successMessage = response.message || 'Puntos reactivados correctamente.';
-              this.modalService.success(`✓ ${successMessage}`);
+              this.modalService.success(`✓ ${successMessage}${bonus ? ` ${bonus.quantity} unidades · ${bonus.points} puntos · Bono personal: S/ ${Number(bonus.earned).toFixed(2)} · Faltan ${bonus.remaining} puntos para el siguiente bono.` : ""}`);
               return;
             }
             this.modalService.error(`✕ ${response?.message || 'No se pudieron reactivar los puntos.'}`);

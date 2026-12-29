@@ -99,8 +99,8 @@
 
       </nz-row>
 
-      <!-- FILA 2: Puntos personales + Negocio grupal + 2 Bonos (4 columnas) -->
-      <nz-row [nzGutter]="[16, 16]" class="m-b-16">
+      <!-- FILA 2: Puntos personales + Negocio grupal + 3 bonos -->
+      <nz-row [nzGutter]="[16, 16]" class="m-b-16 bonus-row">
 
         <!-- Puntos personales -->
         <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24">
@@ -130,6 +130,17 @@
               </div>
             </div>
           </div>
+        </nz-col>
+
+        <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24" *ngIf="userModel?.personal_bonus_progress as bonus">
+          <button type="button" class="stat-card-premium bono-card personal-bonus-card"
+                  aria-haspopup="dialog" (click)="openPersonalBonus(personalBonusDetails)">
+            <span class="stat-card-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span>
+            <span class="stat-card-content">
+              <span class="stat-card-value">S/ {{ bonus.earned | number:'1.2-2' }}</span>
+              <span class="stat-card-badge active">Bono personal · {{ bonus.rate }} % <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+            </span>
+          </button>
         </nz-col>
 
         <!-- BONO PATROCINIO -->
@@ -196,13 +207,13 @@
           </nz-col>
         </ng-container>
         <nz-col [nzXl]="6" [nzLg]="6" [nzMd]="12" [nzSm]="12" [nzXs]="24">
-          <button type="button" class="stat-card-premium free-activation-card" [disabled]="!freeActivation" (click)="openFreeActivationDetails(freeActivationDetails)" aria-label="Ver progreso para ganar activaci&oacute;n gratis">
+          <button type="button" class="stat-card-premium free-activation-card" [disabled]="!freeActivation || !freeActivation.applies || !!userModel?.is_admin" (click)="openFreeActivationDetails(freeActivationDetails)" [attr.aria-label]="userModel?.is_admin || freeActivation?.applies === false ? 'Impulso de activación gratis, activo' : 'Ver progreso para ganar activación gratis'">
             <span class="stat-card-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
             <span class="stat-card-content">
-              <span class="stat-card-value">{{ freeActivation ? (freeActivation.applies ? freeActivation.qualified_directs + ' / ' + freeActivation.required_directs : 'Siempre activa') : activationProgressError ? '-' : '...' }}</span>
+              <span class="stat-card-value">{{ userModel?.is_admin || freeActivation?.applies === false ? 'Activo' : freeActivation ? freeActivation.qualified_directs + ' / ' + freeActivation.required_directs : activationProgressError ? '-' : '...' }}</span>
               <span class="stat-card-badge active">Impulso de Activaci&oacute;n Gratis</span>
-              <span class="stat-card-badge" *ngIf="freeActivation as progress">{{ !progress.applies ? 'Empresa exenta' : progress.eligible ? 'Ganada este periodo' : 'Te faltan ' + progress.remaining_directs + ' directos' }}</span>
-              <span class="stat-card-badge" *ngIf="activationProgressError">No disponible</span>
+              <span class="stat-card-badge" *ngIf="!userModel?.is_admin && freeActivation?.applies && freeActivation as progress">{{ progress.eligible ? 'Ganada este periodo' : 'Te faltan ' + progress.remaining_directs + ' directos' }}</span>
+              <span class="stat-card-badge" *ngIf="activationProgressError && !userModel?.is_admin">No disponible</span>
             </span>
           </button>
         </nz-col>
@@ -256,6 +267,26 @@
             <p>Adquiere o activa tu pack de {{ selectedCommissionCategory === 'product' ? 'Productos' : 'Servicios' }} para que este importe pase al saldo disponible.</p>
           </ng-container>
         </ng-container>
+      </ng-template>
+
+      <ng-template #personalBonusDetails>
+        <section class="personal-bonus-modal" *ngIf="userModel?.personal_bonus_progress as bonus">
+          <header>
+            <span>{{ paymentPeriodLabel(bonus.period) }} · {{ bonus.rate }} %</span>
+            <strong>S/ {{ bonus.earned | number:'1.2-2' }}</strong>
+            <span>Comisión personal generada</span>
+          </header>
+            <dl>
+              <div><dt>Productos comprados</dt><dd>{{ bonus.quantity }} unidades</dd></div>
+              <div><dt>Importe de compras</dt><dd>S/ {{ bonus.amount | number:'1.2-2' }}</dd></div>
+              <div><dt>Puntos personales</dt><dd>{{ bonus.points | number:'1.0-2' }}</dd></div>
+              <div><dt>Bonos ganados</dt><dd>{{ bonus.blocks }}</dd></div>
+            </dl>
+            <label for="member-bonus-bar">Próximo bono <strong>{{ bonus.advance }} / {{ bonus.block }} puntos</strong></label>
+            <progress id="member-bonus-bar" [value]="bonus.advance" [max]="bonus.block"></progress>
+            <p>Te faltan {{ bonus.remaining }} puntos para ganar S/ {{ bonus.block * bonus.rate / 100 | number:'1.2-2' }}.</p>
+            <small>Cada {{ bonus.block }} puntos de compras personales de productos generan S/ {{ bonus.block * bonus.rate / 100 | number:'1.2-2' }}. El avance se reinicia cada mes.</small>
+        </section>
       </ng-template>
 
       <!-- FILA 3: Gran Total -->
@@ -405,7 +436,7 @@
       </div>
       <h4 class="period-title">Período: {{ paymentPeriodLabel(paymentBalance.period) }}</h4>
       <div class="balance-grid">
-        <article><span>Total generado</span><strong>S/ {{ (isCurrentPaymentPeriod ? (pointPatrocinio + pointResudial + pointInfinity) : paymentBalance.generated) | number:'1.2-2' }}</strong></article>
+        <article><span>Total generado</span><strong>S/ {{ (isCurrentPaymentPeriod ? monthlyEarnings : paymentBalance.generated) | number:'1.2-2' }}</strong></article>
         <article class="pending"><span>Pago pendiente</span><strong>S/ {{ paymentBalance.pending | number:'1.2-2' }}</strong></article>
         <article class="paid"><span>Total cobrado</span><strong>S/ {{ paymentBalance.paid | number:'1.2-2' }}</strong></article>
         <article class="available"><span>Disponible para cobrar</span><strong>S/ {{ paymentBalance.available | number:'1.2-2' }}</strong></article>

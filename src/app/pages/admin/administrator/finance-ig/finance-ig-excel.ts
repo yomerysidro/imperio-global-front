@@ -18,6 +18,7 @@ export function createFinanceIgWorkbook(report: FinanceIgReport): Blob {
     ['Utilidad bruta', report.gross_profit],
     ['Comisiones generadas: patrocinio', report.commissions_generated.sponsorship],
     ['Comisiones generadas: residual', report.commissions_generated.residual],
+    ['Comisión personal', report.commissions_generated.personal_bonus ?? 0],
     ['Comisiones generadas: infinito', report.commissions_generated.infinity],
     ['Total de comisiones generadas', report.commissions_generated.total],
     ['Resultado después de comisiones', report.profit_after_commissions],
