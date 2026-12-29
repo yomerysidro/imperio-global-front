@@ -17,6 +17,7 @@ export class FinanceComponent implements OnInit {
   residual: number = 0;
   residualProducto: number = 0;
   residualServicio: number = 0;
+  personalBonus = 0;
   infinito: number = 0;
   total: number = 0;
   totalGenerado: number = 0;
@@ -82,6 +83,7 @@ export class FinanceComponent implements OnInit {
           this.residual = Number(data.residual ?? 0);
           this.residualProducto = Number(data.residualProducto ?? 0);
           this.residualServicio = Number(data.residualServicio ?? 0);
+          this.personalBonus = Number(data.personal_bonus ?? 0);
           this.infinito = Number(data.infinito ?? 0);
           this.total = Number(data.bono_total ?? 0);
           this.totalGenerado = Number(data.generated ?? 0);

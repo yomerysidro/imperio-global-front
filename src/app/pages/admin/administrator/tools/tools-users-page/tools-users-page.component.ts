@@ -62,6 +62,7 @@ export class ToolsUsersPageComponent implements OnInit {
 
   planList: Array<any> = [];
   loadingDesactive: boolean = false;
+  canAddProduct = false;
   canReactivatePoints: boolean = false;
   canDeactivatePoints: boolean = false;
   initialActivationActions: Record<'product' | 'service', boolean> = {
@@ -350,7 +351,8 @@ export class ToolsUsersPageComponent implements OnInit {
     const categories = response?.data?.categories || {};
     const categoryNames: Array<'product' | 'service'> = ['product', 'service'];
 
-    this.canReactivatePoints = categoryNames.some(category =>
+    this.canAddProduct = categories.product?.can_add_product === true;
+    this.canReactivatePoints = this.canAddProduct || categoryNames.some(category =>
       this.isReactivationCategoryAvailable(categories[category])
     );
     this.canDeactivatePoints = categoryNames.some(category =>
@@ -441,7 +443,7 @@ export class ToolsUsersPageComponent implements OnInit {
         break;
       case 2: this.tabTitle = "Modificar Patrocinador de Usuario";
         break;
-      case 4: this.tabTitle = "Reactivar, Simulando compra en tienda";
+      case 4: this.tabTitle = this.canAddProduct ? "Agregar producto" : "Reactivación";
         break;
       default: this.tabTitle = titleModalGeneral;
         break;

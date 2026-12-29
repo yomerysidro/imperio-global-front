@@ -123,7 +123,7 @@
       <p class="option-description" *ngIf="tabModal == 0">Selecciona la acción que deseas realizar</p>
       <p class="option-description" *ngIf="tabModal == 1">Actualizar datos del Usuario</p>
       <p class="option-description" *ngIf="tabModal == 2">Actualizar patrocinador asignado</p>
-      <p class="option-description" *ngIf="tabModal == 4">Reactivar puntos mediante una compra</p>
+      <p class="option-description" *ngIf="tabModal == 4">{{ canAddProduct ? 'Compra adicional y bono personal' : 'Reactivar puntos mediante una compra' }}</p>
       <span class="selected-user" *ngIf="userModel">{{ userModel.name }} · <b class="text-uppercase">{{ userModel.uuid }}</b></span>
     </div>
   </header>
@@ -159,7 +159,7 @@
           </div>
         </ng-container>
         <ng-container *ngIf="canReactivatePoints">
-          <button nz-button nzType="primary" class="m-b-20 ant-btn-success" (click)="modalUserOptions(4)"><i nz-icon nzType="reload" nzTheme="outline"></i>Reactivar mediante compra</button>
+          <button nz-button nzType="primary" class="m-b-20" [class.ant-btn-success]="!canAddProduct" [style.background]="canAddProduct ? '#0866ff' : null" (click)="modalUserOptions(4)"><i nz-icon nzType="reload" nzTheme="outline"></i>{{ canAddProduct ? '+ Agregar producto' : 'Reactivar mediante compra' }}</button>
         </ng-container>
         <ng-container *ngIf="canDeactivatePoints">
           <div class="deactivate-points-section">

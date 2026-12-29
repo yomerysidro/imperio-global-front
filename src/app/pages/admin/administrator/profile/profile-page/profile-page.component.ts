@@ -32,6 +32,20 @@ export class ProfilePageComponent implements OnInit {
   @ViewChild('templateHistoryPaymet', { read: TemplateRef }) templateHistoryPaymet!: TemplateRef<any>;
 
   userModel!: UserModel;
+
+  openPersonalBonus(details: TemplateRef<unknown>): void {
+    this.nzModalService.create({
+      nzTitle: 'Bono personal',
+      nzContent: details,
+      nzWidth: 480,
+      nzFooter: null,
+    });
+  }
+
+  get monthlyEarnings(): number {
+    return this.pointPatrocinio + this.pointResudial + this.pointInfinity
+      + (this.userModel?.personal_bonus_progress?.earned ?? 0);
+  }
   freeActivation?: FreeActivationProgress;
   activationProgressError = false;
   isLoading: boolean = false;
@@ -226,7 +240,7 @@ export class ProfilePageComponent implements OnInit {
         this.totalComisiones = Number(
           userDetail.total_comisiones ??
           pts.total_comisiones ??
-          (this.pointPatrocinio + this.pointResudial + this.pointInfinity)
+          this.monthlyEarnings
         );
         this.granTotalPuntos = this.totalComisiones;
 

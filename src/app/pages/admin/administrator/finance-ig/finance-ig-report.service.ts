@@ -17,6 +17,7 @@ export interface FinanceIgReport {
   commissions_generated: {
     sponsorship: Amount;
     residual: Amount;
+    personal_bonus?: Amount;
     infinity: Amount;
     total: Amount;
   };

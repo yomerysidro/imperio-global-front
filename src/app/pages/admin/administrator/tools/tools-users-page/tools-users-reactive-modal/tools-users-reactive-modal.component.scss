@@ -1,4 +1,33 @@
 :host { display: block; }
+.personal-bonus {
+  margin: 8px 0 14px; padding: 15px 18px; border-radius: 14px;
+  background: linear-gradient(115deg, #08348e, #075cf1 80%, #0766e5);
+  color: white; box-shadow: 0 6px 16px rgba(8,102,255,.18);
+  div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; align-items: center; }
+  summary {
+    cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none;
+    margin: -15px -18px; padding: 15px 18px; border-radius: inherit;
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+    span { flex: 1; }
+    strong { font-size: 15px; }
+    small { display: block; color: #e8f5ff; font-size: 12px; }
+    i { transition: transform .2s; }
+  }
+  &[open] summary i { transform: rotate(180deg); }
+  .bonus-period { border-top: 1px solid #ffffff45; padding-top: 12px; margin: 26px 0 6px; }
+  @media (max-width: 480px) {
+    summary { flex-wrap: wrap; }
+    summary span { flex-basis: 80%; }
+    summary b { order: 1; }
+  }
+  b { background: #ffffff24; padding: 4px 9px; border-radius: 8px; font-size: 12px; }
+  p { margin: 6px 0 10px; color: #e8f5ff; }
+  progress { display: block; width: 100%; height: 8px; margin: 6px 0; border: none; border-radius: 8px; overflow: hidden; appearance: none; background: #ffffff40; }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value { background: #62f3ff; }
+  progress::-moz-progress-bar { background: #62f3ff; }
+}
 .reactivation-view { padding: 18px 22px 22px; color: #263247; font-size: 12px; }
 
 .user-summary { display: flex; align-items: center; gap: 13px; padding: 13px 15px; border: 1px solid #dfe9f8; border-radius: 13px; background: linear-gradient(135deg,#f7faff,#edf4ff); }
